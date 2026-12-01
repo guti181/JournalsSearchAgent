@@ -19,6 +19,45 @@ def clean(value) -> str:
     return "" if s.lower() == "nan" else s
 
 
+def processable_sheet_names(xls: pd.ExcelFile, input_path: str) -> list[str]:
+    control_sheet = "Ignore sheets"
+    sheets = [sheet for sheet in xls.sheet_names if sheet != control_sheet]
+    if control_sheet not in xls.sheet_names:
+        return sheets
+
+    # The first populated cell is the header; its text and column position
+    # do not matter. Preserve entry text for exact sheet-name matching.
+    control = pd.read_excel(
+        xls, sheet_name=control_sheet, header=None, dtype=str,
+        keep_default_na=False,
+    )
+    columns = [
+        column for column in control.columns
+        if any(value.strip() for value in control[column])
+    ]
+    workbook = Path(input_path).name
+    if len(columns) > 1:
+        raise ValueError(
+            f'{workbook}: "Ignore sheets" must contain only one populated '
+            'column. Check the list layout before proceeding.'
+        )
+    if not columns:
+        return sheets
+
+    values = [value for value in control[columns[0]] if value.strip()]
+    ignored = set(values[1:])
+    missing = sorted(ignored.difference(xls.sheet_names))
+    if missing:
+        raise ValueError(
+            f'{workbook}: "Ignore sheets" lists sheet names that do not '
+            f'exist: {", ".join(repr(name) for name in missing)}. '
+            'Check spelling, capitalization, and spaces against the actual '
+            f'sheet names before proceeding. Available sheets: '
+            f'{", ".join(repr(name) for name in sheets)}.'
+        )
+    return [sheet for sheet in sheets if sheet not in ignored]
+
+
 def norm_issn(value: str) -> str:
     return "".join(ch for ch in clean(value) if ch.isdigit() or ch.upper() == "X").upper()
 
@@ -158,10 +197,11 @@ def detect_agreement_name_column(sheet_name: str, cols) -> str | None:
 
 
 def clean_agreement_workbook(input_path: str, output_path: str) -> dict[str, pd.DataFrame]:
-    xls = pd.ExcelFile(input_path)
+    with pd.ExcelFile(input_path) as xls:
+        sheet_names = processable_sheet_names(xls, input_path)
     cleaned: dict[str, pd.DataFrame] = {}
 
-    for sheet in xls.sheet_names:
+    for sheet in sheet_names:
         df = pd.read_excel(input_path, sheet_name=sheet)
         cols = list(df.columns)
 
@@ -212,6 +252,8 @@ def clean_agreement_workbook(input_path: str, output_path: str) -> dict[str, pd.
         cleaned[sheet] = out.reset_index(drop=True)
 
     with pd.ExcelWriter(output_path, engine="openpyxl") as writer:
+        if not cleaned:
+            pd.DataFrame().to_excel(writer, index=False)
         for sheet, df in cleaned.items():
             df.to_excel(writer, sheet_name=sheet[:31], index=False)
 
@@ -305,11 +347,12 @@ def choose_preferred_publisher(names: list[str]) -> str:
 
 
 def clean_keren_workbook(input_path: str, output_path: str) -> dict[str, pd.DataFrame]:
-    xls = pd.ExcelFile(input_path)
+    with pd.ExcelFile(input_path) as xls:
+        sheet_names = processable_sheet_names(xls, input_path)
     cleaned: dict[str, pd.DataFrame] = {}
     book_groups: dict[tuple[str, ...], list[str]] = defaultdict(list)
 
-    for sheet in xls.sheet_names:
+    for sheet in sheet_names:
         if sheet == "Menu":
             continue
 
@@ -715,6 +758,11 @@ def build_html_from_processed(keren_dfs: dict[str, pd.DataFrame], agreement_dfs:
 # ---------- Public API ----------
 
 def generate_outputs(raw_keren_path: str, raw_agreement_path: str, output_dir: str, include_cleaned_excels: bool = False) -> dict[str, str]:
+    # Validate both control lists before producing any output files.
+    for input_path in (raw_keren_path, raw_agreement_path):
+        with pd.ExcelFile(input_path) as xls:
+            processable_sheet_names(xls, input_path)
+
     output_root = Path(output_dir)
     output_root.mkdir(parents=True, exist_ok=True)
 
@@ -734,6 +782,8 @@ def generate_outputs(raw_keren_path: str, raw_agreement_path: str, output_dir: s
         for sheet, df in processed_keren.items():
             df.to_excel(writer, sheet_name=sheet[:31], index=False)
     with pd.ExcelWriter(processed_agreement_path, engine="openpyxl") as writer:
+        if not processed_agreement:
+            pd.DataFrame().to_excel(writer, index=False)
         for sheet, df in processed_agreement.items():
             df.to_excel(writer, sheet_name=sheet[:31], index=False)
 
