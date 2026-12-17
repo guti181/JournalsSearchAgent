@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מנוע חיפוש לבדיקת זכאות למענק מצוינות במחקר</title>
+  <style>
+    #appRoot {
+      --oa-border: #d0d7de;
+      --oa-text: #1f2328;
+      --oa-bg: #f6f8fa;
+      --oa-white: #ffffff;
+      --oa-hover: #eef4ff;
+      --oa-accent: #0969da;
+      direction: rtl;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--oa-text);
+      background: var(--oa-bg);
+    }
+    #appRoot,
+    #appRoot * {
+      box-sizing: border-box;
+    }
+    #appRoot.oa-ltr {
+      direction: ltr;
+    }
+    #appRoot .wrap {
+      max-width: 980px;
+      margin: 48px auto;
+      padding: 0 20px;
+    }
+    #appRoot .card {
+      background: var(--oa-white);
+      border: 1px solid var(--oa-border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(16,24,40,0.06);
+    }
+    #appRoot .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    #appRoot .title-wrap {
+      flex: 1;
+      text-align: right;
+    }
+    #appRoot.oa-ltr .title-wrap {
+      text-align: left;
+    }
+    #appRoot h1 {
+      margin: 0;
+      font-size: 26px;
+      color: var(--oa-text);
+    }
+    #appRoot .lang-switch {
+      border: 1px solid var(--oa-border);
+      background: white;
+      color: var(--oa-text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    #appRoot p {
+      margin: 0 0 22px;
+      color: var(--oa-text);
+      line-height: 1.45;
+    }
+    /* Accessible names without any visible change to the layout. */
+    #appRoot .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    #appRoot .field-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    #appRoot select,
+    #appRoot input[type="text"] {
+      font-family: inherit;
+    }
+    #appRoot select {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid var(--oa-border);
+      border-radius: 12px;
+      font-size: 16px;
+      outline: none;
+      background: white;
+      color: var(--oa-text);
+      margin-bottom: 18px;
+    }
+    #appRoot select.is-placeholder {
+      color: #57606a;
+    }
+    #appRoot select option {
+      color: var(--oa-text);
+    }
+    #appRoot select:focus {
+      border-color: var(--oa-accent);
+      box-shadow: 0 0 0 4px rgba(9,105,218,0.12);
+      outline: 3px solid var(--oa-accent);
+      outline-offset: 2px;
+    }
+    #appRoot .radio-row {
+      display: none;
+      gap: 20px;
+      margin: 0 0 18px;
+      padding: 0;
+      border: 0;
+      min-width: 0;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    #appRoot .radio-row.active {
+      display: flex;
+    }
+    #appRoot .radio-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    #appRoot .panel {
+      display: none;
+      margin-top: 8px;
+    }
+    #appRoot .panel.active {
+      display: block;
+    }
+    #appRoot .search-area {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    #appRoot input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid var(--oa-border);
+      border-radius: 12px;
+      font-size: 16px;
+      outline: none;
+      background: white;
+      color: var(--oa-text);
+    }
+    #appRoot input[type="text"]:focus {
+      border-color: var(--oa-accent);
+      box-shadow: 0 0 0 4px rgba(9,105,218,0.12);
+      outline: 3px solid var(--oa-accent);
+      outline-offset: 2px;
+    }
+    #appRoot input[type="text"]::placeholder {
+      color: #57606a;
+      opacity: 1;
+    }
+    #appRoot input[type="text"].placeholder-he {
+      text-align: right;
+      direction: rtl;
+    }
+    #appRoot input[type="text"].input-ltr {
+      text-align: left;
+      direction: ltr;
+    }
+    #appRoot .status {
+      margin-top: 18px;
+      font-size: 16px;
+      font-weight: 400;
+      white-space: normal;
+      line-height: 1.45;
+      color: var(--oa-text);
+    }
+    #appRoot .status,
+    #appRoot .status * {
+      line-height: 1.45 !important;
+    }
+    #appRoot:not(.oa-ltr) .status {
+      text-align: right;
+    }
+    #appRoot.oa-ltr .status {
+      text-align: left;
+    }
+    #appRoot .subtle-default {
+      color: var(--oa-text);
+    }
+    #appRoot .dropdown {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 8px);
+      background: white;
+      border: 1px solid var(--oa-border);
+      border-radius: 12px;
+      box-shadow: 0 14px 36px rgba(16,24,40,0.12);
+      overflow: hidden;
+      display: none;
+      z-index: 10;
+      max-height: 420px;
+      overflow-y: auto;
+      direction: ltr;
+      text-align: left;
+    }
+    #appRoot .item {
+      padding: 12px 16px;
+      border-bottom: 1px solid #eef1f4;
+      cursor: pointer;
+      text-align: left;
+      direction: ltr;
+      color: var(--oa-text);
+      background: white;
+    }
+    #appRoot .item:last-child {
+      border-bottom: none;
+    }
+    #appRoot .item:hover,
+    #appRoot .item.active {
+      background: var(--oa-hover);
+    }
+    #appRoot .title {
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    #appRoot input[type="radio"] {
+      width: auto;
+      height: auto;
+      margin: 0;
+      padding: 0;
+      border: initial;
+      box-shadow: none;
+      background: transparent;
+      accent-color: var(--oa-accent);
+      vertical-align: middle;
+      appearance: auto;
+      -webkit-appearance: radio;
+    }
+    #appRoot input[type="radio"]:focus,
+    #appRoot input[type="radio"]:checked {
+      box-shadow: none;
+      background: transparent;
+    }
+    #appRoot input[type="radio"]:focus-visible {
+      outline: 3px solid var(--oa-accent);
+      outline-offset: 2px;
+    }
+    #appRoot .item.active {
+      outline: 2px solid var(--oa-accent);
+      outline-offset: -2px;
+    }
+    #appRoot mark {
+      background: transparent;
+      color: inherit;
+      font-weight: 700;
+      padding: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="appRoot" lang="he" dir="rtl">
+  <div class="wrap">
+    <div class="card">
+      <div class="topbar">
+        <div class="title-wrap">
+          <h1 id="pageTitle">מנוע חיפוש לבדיקת זכאות למענק מצוינות במחקר</h1>
+        </div>
+        <button id="langToggle" class="lang-switch" type="button">English</button>
+      </div>
+      <p id="pageDesc">בדקו האם כתב העת או המו"ל זכאים למענק מצוינות במחקר.</p>
+
+      <label class="field-label sr-only" id="facultyLabel" for="facultySelect">פקולטה / יחידה</label>
+      <select id="facultySelect"></select>
+
+      <fieldset id="formatRow" class="radio-row">
+        <legend id="formatLegend" class="sr-only">סוג החיפוש</legend>
+        <label class="radio-item">
+          <input type="radio" name="searchType" value="books" />
+          <span id="booksLabel">ספר</span>
+        </label>
+        <label class="radio-item">
+          <input type="radio" name="searchType" value="journals" />
+          <span id="journalsLabel">מאמר</span>
+        </label>
+      </fieldset>
+
+      <div id="booksPanel" class="panel">
+        <input type="text" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0" autocomplete="off" />
+        <form autocomplete="off" onsubmit="return false;">
+          <div class="search-area">
+            <label id="booksSearchLabel" class="sr-only" for="booksInput">הכניסו את שם המו&quot;ל</label>
+            <input id="booksInput" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="booksDropdown" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="x_books_lookup_91723" inputmode="search" data-lpignore="true" data-form-type="other" placeholder="הכניסו את שם המו&quot;ל" />
+            <div id="booksDropdown" class="dropdown" role="listbox" aria-label="הצעות מו״לים"></div>
+          </div>
+        </form>
+        <div id="booksStatus" class="status subtle-default" role="status" aria-live="polite" aria-atomic="true"></div>
+      </div>
+
+      <div id="journalsPanel" class="panel">
+        <form autocomplete="off" onsubmit="return false;">
+          <div class="search-area">
+            <label id="journalsSearchLabel" class="sr-only" for="journalsInput">הכניסו את שם כתב העת או מספר ISSN</label>
+            <input id="journalsInput" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="journalsDropdown" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" name="x_journals_lookup_91723" inputmode="search" data-lpignore="true" data-form-type="other" placeholder="הכניסו את שם כתב העת או מספר ISSN" />
+            <div id="journalsDropdown" class="dropdown" role="listbox" aria-label="הצעות כתבי עת"></div>
+          </div>
+        </form>
+        <div id="journalsStatus" class="status subtle-default" role="status" aria-live="polite" aria-atomic="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BOOKS = __BOOKS__;
+    const JOURNALS = __JOURNALS__;
+    const FACULTIES = __FACULTIES__;
+
+    const I18N = {
+      he: {
+        lang:'he', dir:'rtl', switch:'English',
+        title:'מנוע חיפוש לבדיקת זכאות למענק מצוינות במחקר',
+        desc:'בדקו האם כתב העת או המו"ל זכאים למענק מצוינות במחקר.',
+        facultyLabel:'פקולטה / יחידה',
+        facultyPlaceholder:'בחרו פקולטה / יחידה',
+        books:'ספר', journals:'מאמר',
+        formatLegend:'סוג החיפוש',
+        booksPlaceholder:'הכניסו את שם המו"ל',
+        journalsPlaceholder:'הכניסו את שם כתב העת או מספר ISSN',
+        booksSuggestions:'הצעות מו״לים',
+        journalsSuggestions:'הצעות כתבי עת',
+        publisherDefault:'מו"ל שאינו נמצא בחיפוש אינו עומד בתנאי ההשתתפות בהגרלה',
+        journalDefault:'כתב עת שאינו נמצא בחיפוש אינו עומד בתנאי ההשתתפות בהגרלה',
+        publisherEligible:'<b>המו"ל עומד בתנאי ההשתתפות בהגרלה</b>',
+        journalEligible:'<b>כתב העת עומד בתנאי ההשתתפות בהגרלה</b>',
+        warnTitle:'ייתכן שהמערכת לא נפתחה ב-Chrome',
+        warnBody:'במכשירי Android לא תמיד ניתן לזהות בוודאות את הדפדפן. אם משהו לא עובד, נא לפתוח את הקישור ישירות ב-Chrome.'
+      },
+      en: {
+        lang:'en', dir:'ltr', switch:'עברית',
+        title:'Search Engine for Eligibility for an Excellence Grant',
+        desc:'Check whether the journal or publisher qualifies for a research excellence grant',
+        facultyLabel:'Faculty / Unit',
+        facultyPlaceholder:'Select Faculty/Unit',
+        books:'Book', journals:'Article',
+        formatLegend:'Search type',
+        booksPlaceholder:'Enter the publisher name',
+        journalsPlaceholder:'Enter the journal name or ISSN',
+        booksSuggestions:'Publisher suggestions',
+        journalsSuggestions:'Journal suggestions',
+        publisherDefault:'Only publishers found in the search results meet the eligibility requirements for the lottery',
+        journalDefault:'Only journals found in the search results meet the eligibility requirements for the lottery',
+        publisherEligible:'<b>This publisher meets the eligibility requirements for the lottery</b>',
+        journalEligible:'<b>This journal meets the eligibility requirements for the lottery</b>',
+        warnTitle:'The system may not have opened in Chrome',
+        warnBody:'On Android devices it is not always possible to reliably detect the browser. If something doesn\'t work, please open the link directly in Chrome.'
+      }
+    };
+
+    let currentLang = 'he';
+    let activeBooks = [];
+    let activeJournals = [];
+
+    const booksPanel = document.getElementById('booksPanel');
+    const journalsPanel = document.getElementById('journalsPanel');
+    const formatRow = document.getElementById('formatRow');
+    const facultySelect = document.getElementById('facultySelect');
+    const radios = [...document.querySelectorAll('input[name="searchType"]')];
+    const booksInput = document.getElementById('booksInput');
+    const booksDropdown = document.getElementById('booksDropdown');
+    const booksStatus = document.getElementById('booksStatus');
+    const journalsInput = document.getElementById('journalsInput');
+    const journalsDropdown = document.getElementById('journalsDropdown');
+    const journalsStatus = document.getElementById('journalsStatus');
+
+    function t(key) { return I18N[currentLang][key]; }
+
+    function updateInputDirection(input) {
+      const hasText = input.value.trim().length > 0;
+      input.classList.remove('placeholder-he', 'input-ltr');
+      if (hasText) {
+        input.classList.add('input-ltr');
+      } else {
+        if (currentLang === 'he') input.classList.add('placeholder-he');
+        else input.classList.add('input-ltr');
+      }
+    }
+
+    function refreshInputDirections() {
+      updateInputDirection(booksInput);
+      updateInputDirection(journalsInput);
+    }
+
+    function applyLanguage() {
+      const appRoot = document.getElementById('appRoot');
+      appRoot.lang = I18N[currentLang].lang;
+      appRoot.dir = I18N[currentLang].dir;
+      appRoot.classList.toggle('oa-ltr', currentLang === 'en');
+      document.getElementById('pageTitle').textContent = t('title');
+      document.getElementById('pageDesc').innerHTML = t('desc');
+      document.getElementById('facultyLabel').textContent = t('facultyLabel');
+      document.getElementById('booksLabel').textContent = t('books');
+      document.getElementById('journalsLabel').textContent = t('journals');
+      booksInput.placeholder = t('booksPlaceholder');
+      journalsInput.placeholder = t('journalsPlaceholder');
+      document.getElementById('formatLegend').textContent = t('formatLegend');
+      document.getElementById('booksSearchLabel').textContent = t('booksPlaceholder');
+      document.getElementById('journalsSearchLabel').textContent = t('journalsPlaceholder');
+      document.getElementById('langToggle').textContent = t('switch');
+      document.getElementById('booksDropdown').setAttribute('aria-label', t('booksSuggestions'));
+      document.getElementById('journalsDropdown').setAttribute('aria-label', t('journalsSuggestions'));
+      populateFaculties();
+      if (window.renderBrowserWarning) window.renderBrowserWarning();
+      refreshInputDirections();
+    }
+
+    function clearStatus(el) { el.innerHTML = ''; el.className = 'status'; }
+
+    function setDefaultStatus(type) {
+      if (type === 'books') {
+        booksStatus.innerHTML = `${t('publisherDefault')}<br><br>`;
+        booksStatus.className = 'status subtle-default';
+        clearStatus(journalsStatus);
+      } else if (type === 'journals') {
+        journalsStatus.innerHTML = `${t('journalDefault')}<br><br>`;
+        journalsStatus.className = 'status subtle-default';
+        clearStatus(booksStatus);
+      } else {
+        clearStatus(booksStatus);
+        clearStatus(journalsStatus);
+      }
+    }
+
+    function setActivePanel(type) {
+      booksPanel.classList.toggle('active', type === 'books');
+      journalsPanel.classList.toggle('active', type === 'journals');
+      booksInput.value = '';
+      journalsInput.value = '';
+      refreshInputDirections();
+      booksDropdown.style.display = 'none';
+      journalsDropdown.style.display = 'none';
+      [booksInput, journalsInput].forEach(input => {
+        input.setAttribute('aria-expanded', 'false');
+        input.removeAttribute('aria-activedescendant');
+      });
+      clearStatus(booksStatus);
+      clearStatus(journalsStatus);
+      setDefaultStatus(type);
+    }
+
+    function updateSelectPlaceholder() {
+      facultySelect.classList.toggle('is-placeholder', !facultySelect.value);
+    }
+
+    function populateFaculties() {
+      const selected = facultySelect.value;
+      facultySelect.innerHTML = '';
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = t('facultyPlaceholder');
+      placeholder.disabled = true;
+      placeholder.selected = true;
+      facultySelect.appendChild(placeholder);
+      FACULTIES.forEach(f => {
+        const opt = document.createElement('option');
+        opt.value = String(f.id);
+        opt.textContent = currentLang === 'en' ? f.nameEn : f.name;
+        facultySelect.appendChild(opt);
+      });
+      if (selected) facultySelect.value = selected;
+      updateSelectPlaceholder();
+    }
+
+    // A faculty only sees items that appear in at least one of its own sheets.
+    function itemInSheets(item, sheets) {
+      return (item.sheets || []).some(s => sheets.includes(s));
+    }
+
+    function onFacultyChange() {
+      updateSelectPlaceholder();
+      const faculty = FACULTIES.find(f => String(f.id) === facultySelect.value);
+      if (!faculty) return;
+      activeJournals = JOURNALS.filter(item => itemInSheets(item, faculty.articleSheets));
+      activeBooks = BOOKS.filter(item => itemInSheets(item, faculty.bookSheets));
+      const hasBooks = faculty.bookSheets.length > 0;
+      formatRow.classList.toggle('active', hasBooks);
+      if (hasBooks) {
+        radios.forEach(r => { r.checked = r.value === 'books'; });
+        setActivePanel('books');
+      } else {
+        radios.forEach(r => { r.checked = false; });
+        setActivePanel('journals');
+      }
+    }
+
+    facultySelect.addEventListener('change', onFacultyChange);
+    radios.forEach(radio => radio.addEventListener('change', () => setActivePanel(radio.value)));
+
+    function normalizeText(s) { return (s || '').toLowerCase().trim(); }
+    function normalizeIssn(s) { return (s || '').toUpperCase().replace(/[^0-9X]/g, ''); }
+    function escapeHtml(str) {
+      return (str || '').replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;', "'":'&#39;'}[ch]));
+    }
+
+    function highlightNameInLabel(label, query) {
+      const safeLabel = escapeHtml(label || '');
+      if (!query) return safeLabel;
+      const parenIndex = label.indexOf(' (');
+      const namePart = parenIndex >= 0 ? label.slice(0, parenIndex) : label;
+      const suffix = parenIndex >= 0 ? label.slice(parenIndex) : '';
+      const idx = namePart.toLowerCase().indexOf(query.toLowerCase());
+      if (idx === -1) return safeLabel;
+      return escapeHtml(namePart.slice(0, idx)) + '<mark>' + escapeHtml(namePart.slice(idx, idx + query.length)) + '</mark>' + escapeHtml(namePart.slice(idx + query.length)) + escapeHtml(suffix);
+    }
+
+    function highlightIssnInLabel(label, query) {
+      if (!query) return escapeHtml(label || '');
+      const cleanQuery = normalizeIssn(query);
+      if (!cleanQuery) return escapeHtml(label || '');
+      let normalized = '';
+      const map = [];
+      for (let i = 0; i < label.length; i++) {
+        const c = label[i];
+        if (/[0-9xX]/.test(c)) { normalized += c.toUpperCase(); map.push(i); }
+      }
+      const idx = normalized.indexOf(cleanQuery);
+      if (idx === -1) return escapeHtml(label || '');
+      const start = map[idx];
+      const end = map[idx + cleanQuery.length - 1] + 1;
+      return escapeHtml(label.slice(0, start)) + '<mark>' + escapeHtml(label.slice(start, end)) + '</mark>' + escapeHtml(label.slice(end));
+    }
+
+    function searchBooks(query) {
+      const q = query.trim();
+      if (!q) return [];
+      const qText = normalizeText(q);
+      let matches = activeBooks.filter(item =>
+        item.names.some(name => normalizeText(name).includes(qText)) ||
+        normalizeText(item.displayName).includes(qText)
+      );
+      matches.sort((a, b) => {
+        const aStarts = normalizeText(a.displayName).startsWith(qText) || a.names.some(n => normalizeText(n).startsWith(qText));
+        const bStarts = normalizeText(b.displayName).startsWith(qText) || b.names.some(n => normalizeText(n).startsWith(qText));
+        if (aStarts !== bStarts) return aStarts ? -1 : 1;
+        return a.displayName.localeCompare(b.displayName);
+      });
+      return matches.slice(0, 50);
+    }
+
+    function searchJournals(query) {
+      const q = query.trim();
+      if (!q) return [];
+      const stripped = q.replace(/\s*\(.*\)\s*$/, '').trim();
+      const qText = normalizeText(stripped || q);
+      const parenMatch = q.match(/\((.*?)\)/);
+      const explicitIssns = parenMatch ? parenMatch[1].split(',').map(s => normalizeIssn(s)).filter(Boolean) : [];
+      const plainIssn = explicitIssns.length ? '' : normalizeIssn(q);
+      const rawIssnQuery = q.trim();
+      const hasIssnSearch =
+          explicitIssns.length > 0 ||
+          (!!plainIssn && /^\d[\d-]*$/.test(rawIssnQuery));
+
+      let matches = activeJournals.filter(item => {
+        const nameMatch = item.names.some(name => normalizeText(name).includes(qText)) || normalizeText(item.displayName).includes(qText);
+        const issnMatch = explicitIssns.length
+          ? explicitIssns.some(target => item.normSearchIssns.includes(target))
+          : (plainIssn ? item.normSearchIssns.some(issn => issn.includes(plainIssn)) : false);
+        return hasIssnSearch ? (issnMatch || nameMatch) : nameMatch;
+      });
+
+      matches.sort((a, b) => {
+        if (hasIssnSearch) {
+          const aStarts = explicitIssns.length ? explicitIssns.some(target => a.normSearchIssns.includes(target))
+                                               : a.normSearchIssns.some(issn => issn.startsWith(plainIssn));
+          const bStarts = explicitIssns.length ? explicitIssns.some(target => b.normSearchIssns.includes(target))
+                                               : b.normSearchIssns.some(issn => issn.startsWith(plainIssn));
+          if (aStarts !== bStarts) return aStarts ? -1 : 1;
+        } else {
+          const aStarts = normalizeText(a.displayName).startsWith(qText) || a.names.some(n => normalizeText(n).startsWith(qText));
+          const bStarts = normalizeText(b.displayName).startsWith(qText) || b.names.some(n => normalizeText(n).startsWith(qText));
+          if (aStarts !== bStarts) return aStarts ? -1 : 1;
+        }
+        return a.displayName.localeCompare(b.displayName);
+      });
+
+      return matches.slice(0, 50);
+    }
+
+    function renderDropdown(dropdown, results, query, isJournalSearch) {
+      if (!results.length) {
+        dropdown.style.display = 'none';
+        dropdown.innerHTML = '';
+        return;
+      }
+      const shouldHighlightIssn = /^\d[\d-]*$/.test(query.trim());
+      dropdown.innerHTML = results.map((item, index) => {
+        const titleHtml =
+          isJournalSearch && shouldHighlightIssn
+            ? highlightIssnInLabel(item.uniqueLabel, query)
+            : highlightNameInLabel(item.uniqueLabel, query);
+        return `<div class="item" id="${dropdown.id}-option-${index}" role="option" aria-selected="false" data-index="${index}"><div class="title">${titleHtml}</div></div>`;
+      }).join('');
+      dropdown.style.display = 'block';
+    }
+
+    function attachDropdownBehavior(input, dropdown, searchFn, isJournalSearch, statusEl) {
+      let currentResults = [];
+      let activeIndex = -1;
+
+      // Every suggestion is already limited to the selected faculty's sheets, so picking one means eligible.
+      function chooseResult(index) {
+        const item = currentResults[index];
+        if (!item) return;
+        input.value = item.uniqueLabel;
+        updateInputDirection(input);
+        dropdown.style.display = 'none';
+        input.setAttribute('aria-expanded', 'false');
+        input.removeAttribute('aria-activedescendant');
+        statusEl.innerHTML = t(isJournalSearch ? 'journalEligible' : 'publisherEligible');
+        statusEl.className = 'status found';
+      }
+
+      function updateActive(nextIndex) {
+        const items = [...dropdown.querySelectorAll('.item')];
+        items.forEach(el => {
+          el.classList.remove('active');
+          el.setAttribute('aria-selected', 'false');
+        });
+        input.removeAttribute('aria-activedescendant');
+        if (nextIndex >= 0 && items[nextIndex]) {
+          items[nextIndex].classList.add('active');
+          items[nextIndex].setAttribute('aria-selected', 'true');
+          input.setAttribute('aria-activedescendant', items[nextIndex].id);
+          items[nextIndex].scrollIntoView({ block: 'nearest' });
+        }
+      }
+
+      input.addEventListener('input', e => {
+        setDefaultStatus(input.id === 'booksInput' ? 'books' : 'journals');
+        updateInputDirection(input);
+        currentResults = searchFn(e.target.value);
+        activeIndex = -1;
+        if (!e.target.value.trim()) {
+          dropdown.style.display = 'none';
+          dropdown.innerHTML = '';
+        } else {
+          renderDropdown(dropdown, currentResults, e.target.value, isJournalSearch);
+        }
+        input.setAttribute('aria-expanded', dropdown.style.display === 'block' ? 'true' : 'false');
+        input.removeAttribute('aria-activedescendant');
+        [...dropdown.querySelectorAll('.item')].forEach(el => {
+          // pointerdown keeps focus in the input; click covers screen readers / assistive "activate".
+          el.addEventListener('pointerdown', evt => {
+            evt.preventDefault();
+            chooseResult(Number(el.dataset.index));
+          });
+          el.addEventListener('click', evt => {
+            evt.preventDefault();
+            chooseResult(Number(el.dataset.index));
+          });
+        });
+      });
+
+      input.addEventListener('blur', () => {
+        dropdown.style.display = 'none';
+        input.setAttribute('aria-expanded', 'false');
+        input.removeAttribute('aria-activedescendant');
+      });
+
+      input.addEventListener('keydown', e => {
+        if (dropdown.style.display !== 'block') return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault(); activeIndex = Math.min(activeIndex + 1, currentResults.length - 1); updateActive(activeIndex);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault(); activeIndex = Math.max(activeIndex - 1, 0); updateActive(activeIndex);
+        } else if (e.key === 'Enter' && activeIndex >= 0) {
+          e.preventDefault(); chooseResult(activeIndex);
+        } else if (e.key === 'Escape') {
+          dropdown.style.display = 'none';
+          input.setAttribute('aria-expanded', 'false');
+          input.removeAttribute('aria-activedescendant');
+        }
+      });
+    }
+
+    attachDropdownBehavior(booksInput, booksDropdown, searchBooks, false, booksStatus);
+    attachDropdownBehavior(journalsInput, journalsDropdown, searchJournals, true, journalsStatus);
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      currentLang = currentLang === 'he' ? 'en' : 'he';
+      applyLanguage();
+      booksInput.value = '';
+      journalsInput.value = '';
+      booksDropdown.style.display = 'none';
+      journalsDropdown.style.display = 'none';
+      booksInput.setAttribute('aria-expanded', 'false');
+      journalsInput.setAttribute('aria-expanded', 'false');
+      if (booksPanel.classList.contains('active')) setDefaultStatus('books');
+      else if (journalsPanel.classList.contains('active')) setDefaultStatus('journals');
+      refreshInputDirections();
+    });
+
+    applyLanguage();
+  </script>
+  </div>
+  <div id="browserBlock" style="display:none;"></div>
+
+<script>
+(function(){
+  function browserInfo() {
+    const ua = navigator.userAgent || "";
+    const vendor = navigator.vendor || "";
+    const isAndroid = /Android/i.test(ua);
+    const isEdge = /Edg/i.test(ua);
+    const isOpera = /OPR|Opera/i.test(ua);
+    const isSamsung = /SamsungBrowser/i.test(ua);
+    const isChrome = /Chrome/i.test(ua) && /Google Inc/i.test(vendor) && !isEdge && !isOpera && !isSamsung;
+    return { isUncertainAndroid: isAndroid && !isChrome };
+  }
+
+  const info = browserInfo();
+  const block = document.getElementById('browserBlock');
+  if (!block) return;
+
+  window.renderBrowserWarning = function () {
+  const tt = (k) => I18N[currentLang][k];
+  const warnHtml = `
+    <div style="max-width:760px;margin:40px auto 0;padding:0 20px;">
+      <div style="border:1px solid #d0d7de;border-radius:14px;background:#fff;padding:20px;text-align:center;line-height:1.6;">
+        <div style="font-weight:600;margin-bottom:12px;">
+          ${tt('warnTitle')}
+        </div>
+        <div>
+          ${tt('warnBody')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  if (info.isUncertainAndroid) {
+    block.style.display = 'block';
+    block.innerHTML = warnHtml;
+  }
+  };
+  window.renderBrowserWarning();
+})();
+</script>
+
+</body>
+</html>

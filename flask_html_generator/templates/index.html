@@ -89,10 +89,10 @@
 <body>
   <div class="wrap">
     <div class="card">
-      <h1>Generate HTML from raw Excel files</h1>
+      <h1>Journal agent</h1>
       <p>Upload the raw <strong>keren</strong> Excel and <strong>agreement</strong> Excel files. The system will first clean them, then rebuild <strong>myName</strong> and <strong>name_changed</strong>, and then generate the final HTML.</p>
 
-      {% if error %}
+      {% if error and error_agent != 'excellence' %}
       <div class="error">{{ error }}</div>
       {% endif %}
 
@@ -117,6 +117,33 @@
 
       <div class="note">
         If the checkbox is not selected, only the HTML file is downloaded. If it is selected, a ZIP file is downloaded containing the HTML, both cleaned Excel files, and both processed Excel files.
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 24px;">
+      <h1>Excellence agent</h1>
+      <p>Upload the raw <strong>excellence</strong> Excel file (keren format). Only the sheets used by the excellence rules are read; all other sheets are ignored. The system cleans it, rebuilds <strong>myName</strong> and <strong>name_changed</strong>, and generates the final HTML.</p>
+
+      {% if error and error_agent == 'excellence' %}
+      <div class="error">{{ error }}</div>
+      {% endif %}
+
+      <form action="/generate-excellence" method="post" enctype="multipart/form-data">
+        <div class="field">
+          <label for="excellence">Raw Excellence Excel (.xlsx)</label>
+          <input id="excellence" name="excellence" type="file" accept=".xlsx" required>
+        </div>
+
+        <div class="checkbox-row">
+          <input id="include_cleaned_excels_ex" name="include_cleaned_excels" type="checkbox">
+          <label for="include_cleaned_excels_ex">Include cleaned Excel files in the output</label>
+        </div>
+
+        <button type="submit">Generate</button>
+      </form>
+
+      <div class="note">
+        If the checkbox is not selected, only the HTML file is downloaded. If it is selected, a ZIP file is downloaded containing the HTML, the cleaned Excel file, and the processed Excel file.
       </div>
     </div>
   </div>
